@@ -1,0 +1,32 @@
+/* PDF highlight boxes: transparent fill, coloured 2px border (inline style). */
+.pdf-highlight-box,
+.pdf-highlight-box-active {
+  background: none !important;
+  background-color: transparent !important;
+}
+/* Selected (clicked) field pulses gently */
+.pdf-highlight-box-active { animation: pdf-highlight-box-pulse 1.5s ease-in-out infinite; }
+@keyframes pdf-highlight-box-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .pdf-highlight-box-active { animation: none; } }
+
+/* Field rows in the results panel */
+.field-row-highlightable { position: relative; cursor: pointer; transition: all 0.15s ease-in-out; }
+.field-row-highlightable:hover { background-color: rgba(59, 130, 246, 0.05); }
+.field-row-highlightable::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: transparent; transition: background 0.15s ease-in-out; border-radius: 0 2px 2px 0;
+}
+.field-row-highlightable:hover::before { background: rgba(59, 130, 246, 0.4); }
+.field-row-selected { background-color: rgba(59, 130, 246, 0.1) !important; }
+.field-row-selected::before { background: #3b82f6 !important; }
+
+/* Viewer scrollbars (moved out of the component's Next.js <style jsx>) */
+.pdf-thin-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.15) transparent; }
+.pdf-thin-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+.pdf-thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.pdf-thin-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, 0.15); border-radius: 4px; }
+.pdf-thin-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, 0.25); }
+.thumbnail-strip-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.2) transparent; }
+.thumbnail-strip-scrollbar::-webkit-scrollbar { height: 6px; }
+.thumbnail-strip-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.thumbnail-strip-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, 0.2); border-radius: 3px; }

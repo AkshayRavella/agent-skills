@@ -9,6 +9,7 @@ optional `references/` files the skill points to.
 | Skill | What it does |
 |---|---|
 | [liquid-glass-ui](liquid-glass-ui/SKILL.md) | Apple-style liquid glass design system: themeable tokens (monochrome reference theme, swap in any brand accent), glass surfaces, floating dock, motion, loaders, charts, drop-in CSS and React patterns, plus AI processing scenes, agent pipelines, brand loaders and landing-page motion. |
+| [document-highlight-viewer](document-highlight-viewer/SKILL.md) | PDF preview that boxes where each extracted field came from: OCR line refs, LLM ref_ids, polygon resolution, /text-index API, React viewer with hover/click sync, page jump and auto-scroll. Backend + frontend code included. |
 
 ## Using a skill
 
