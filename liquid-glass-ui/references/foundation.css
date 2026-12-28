@@ -32,6 +32,8 @@
   --g-on-accent: #ffffff;          /* text/icons on accent; must pass 4.5:1 */
   --g-accent-fill: linear-gradient(180deg, var(--g-accent-hi) 0%, var(--g-accent-lo) 100%);
   --g-accent-fill-hover: linear-gradient(180deg, var(--g-accent-hover-hi) 0%, var(--g-accent-hover-lo) 100%);
+  --g-accent-soft: color-mix(in srgb, var(--g-accent) 45%, white);   /* light accent: kickers, marks on dark */
+  --g-accent-tint: color-mix(in srgb, var(--g-accent) 10%, transparent); /* accent wash: active rows, running tiles */
   --g-focus: var(--g-accent);
   --g-data: var(--g-accent);       /* primary data mark colour */
 

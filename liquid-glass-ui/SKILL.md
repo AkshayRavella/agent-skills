@@ -31,6 +31,12 @@ Files in this skill:
 - `references/patterns.md`: React implementations (GlassCanvas, Dock with gliding lens,
   GlassSelect, rings, donut, SVG line chart, peak bars, Recharts theme and tooltip,
   count-up, typewriter, scroll reveal, AI loading, thinking steps, page skeleton).
+- `references/scenes.md`: processing and showcase motion for AI products: stage bar,
+  document → output processing scene, focus + filmstrip build/review scene, live agent
+  pipeline (connectors, parallel fan-out, ring, activity log), agent thought panel,
+  liquid-fill brand loader, looping landing pipeline card with CSS wireframe slides, tilt
+  mockup with floating chips, agent chain, numbered steps, hairline bento with intro sweep,
+  drifting orbs + grain, isometric stack logo, hint nudge, and an icon vocabulary.
 
 **Workflow for a new project**
 
@@ -85,6 +91,7 @@ brand using section 2a.
 ```css
 /* Accent (reference: near-black, which makes the UI monochrome) */
 --g-accent: #121214;  --g-accent-hi: #2a2a2f;  --g-accent-lo: #0c0c0e;  --g-on-accent: #fff;
+--g-accent-soft: color-mix(…accent 45%, white);  --g-accent-tint: color-mix(…accent 10%, transparent);
 --g-focus: var(--g-accent);   --g-data: var(--g-accent);
 
 /* Neutral scale */
@@ -289,8 +296,9 @@ Mount it once at the app root, including on login and landing pages.
 
 - Page subtitles max 54–78ch; lede paragraphs max 50ch.
 - Weight 650 is the workhorse for headings; 700 for big numbers and page titles.
-- No emoji anywhere (labels, toasts, headings, empty states). Use an SVG icon set
-  (Feather via `react-icons/fi` is the default; 1.5–2px strokes, 15–20px).
+- No emoji anywhere (labels, toasts, headings, empty states). Use one outline SVG icon set
+  per product: Feather via `react-icons/fi` or its superset Lucide via `lucide-react`
+  (2px strokes, 15–20px; 32–40px rounded tiles when an icon carries state).
 - No exclamation marks in system copy. Empty states are plain sentences ("No activity in the last 7 days.").
 
 ---
@@ -451,6 +459,20 @@ sheets 0.4–0.5s, entrances 0.6–0.8s, data draws 0.8–1.4s.
 | **Scan** | translucent diagonal band sweeping a card, 1.2s linear | "Processing" in demos |
 | **Flow pulse** | `stroke-dasharray: 6 26`, `stroke-dashoffset → -32`, 0.9s linear | Data flowing along wires |
 | **Twinkle** | sparkle `scale 1 → 1.15`, opacity .7 → 1, 2.4s | AI button sparkle |
+| **Drop** `sc-drop` | `translateY(-28px) rotate(r) → rotate(r)`, 700ms glide, staggered 120ms | Files/sheets arriving |
+| **Scan band** `sc-scan` | accent-tinted band + 1px line travels top 4% → 92%, 2.4s | Reading / reviewing |
+| **Read lines** `sc-read` | text bars flash accent in sequence (0.24s apart), 2.4s | Parsing |
+| **Flow** `sc-flow` | fragments stretch `scaleX .55 → 1` and travel 260%, 2.2s | Extracting / sending |
+| **Deal** `sc-deal` | ghost cards slide out behind the focus card to (--dx, --dy), 700ms | Assembling a set |
+| **Grow** `sc-grow` | text bars `scaleX 0 → 1`, 900ms glide, staggered | Writing |
+| **Shine** `sc-shine` | skewed white light crosses, 3.2s | Building / polishing |
+| **Sweep** `sc-sweep` | 40% bar runs through a track, 1.6s | Indeterminate step |
+| **Float / bob** `sc-float` | `translate 0 → -8px`, 4–7s, staggered delays | Floating chips, glass cards |
+| **Heartbeat** `sc-beat` | polyline dashoffset 60 → 0, hold, → 60, 2.5s | "Live updates" |
+| **Liquid fill** | SVG SMIL: gradients drift in a logo clipPath with turbulence | Brand loader |
+| **Intro sweep** | underline lights card 1 → n once (350ms each), then hover-only | Feature grids |
+| **Tilt** | rotateX/Y up to ±3° toward the pointer, 0.4s glide back | Hero mockups |
+| **Hint nudge** | x 0 → -5 → 3 → -2 → 0, 3 iterations after 0.8s | Teaching a hidden control |
 
 **Reduced motion is mandatory.** In `@media (prefers-reduced-motion: reduce)` turn off
 every infinite/entrance animation (`animation: none !important`), set lines to
@@ -479,6 +501,37 @@ immediately; JS-driven sequences (count-up, typewriter, demo loops) jump to thei
 - **Live/connected indicator:** 7px green dot with `0 0 0 3px var(--g-pos-soft)` halo, or the ping ring.
 
 ---
+
+## 10b. Processing scenes and agent pipelines
+
+Long AI work (upload → analyse → build → review, or multi-agent jobs) gets a scene, not a
+spinner. Full code in `references/scenes.md`; the rules:
+
+- **Real state only.** Map backend stage strings to step indices, keep the furthest
+  stage in a ref (never go backwards), show friendly copy separate from the matching
+  strings, parse "(2 of 5 parts done)" suffixes into a muted detail, always show elapsed
+  `m:ss`. Fake timers are only for marketing loops.
+- **One visual verb per stage**: drop (arrive), scan (read), flow (extract), grow (write),
+  deal (assemble), shine (build), sweep (in progress), scan + warn ring (review/fix).
+- **Stage bar** under every scene: one 4px segment per step (done solid accent, active
+  sweeping accent bar, pending empty), current step line re-keyed to rise in, elapsed on
+  the right, `aria-live` + `aria-current="step"`.
+- **Filmstrips** are fixed windows (~7 items) that glide to the focus item and fade at
+  the edges; never let progress UI grow with the data.
+- **Agent pipelines**: vertical chain of agent cards (status icon tile, name, one-line
+  job, status badge, progress bar, subtext) joined by dashed connectors coloured by the
+  hand-off (live = pulsing accent); parallel agents in a labelled fan-out group; a
+  completion ring "3/7 agents"; a dark mono activity log that auto-scrolls.
+- **Thought panel** for agent reasoning: rows that stagger in and breathe at slightly
+  different rates, current row highlighted, a heartbeat-line "Live updates" icon.
+- **Brand loader** for full-page waits: the logo filling with liquid (SVG clipPath +
+  feTurbulence displacement + drifting gradients + bubbles).
+- **Landing pages** explain the flow with a looping pipeline card (step tiles + CSS
+  wireframe mini-slides that "render" as steps complete + floating status chips), a
+  pointer-tilt mockup, an agent chain, numbered steps on a rail and a hairline bento whose
+  underline sweeps through every card once on first view.
+- Status icons: queued clock, running spinner, done check-circle, waiting hourglass,
+  failed x-circle, cancelled slash; icon tiles carry the state colour (scenes.md §15).
 
 ## 11. Charts and data visualisation
 
