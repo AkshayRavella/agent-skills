@@ -1,13 +1,21 @@
 ---
 name: liquid-glass-ui
-description: Design system and build guide for premium Apple-style "liquid glass" web UIs (monochrome black/grey/white glassmorphism, floating dock navigation, liquid spring motion, shimmer skeletons, AI loading states, SVG and Recharts charts). Use when building or redesigning any web UI, dashboard, admin console, AI chat surface or landing page in any project, or when asked for a professional, modern, glass, iOS-26 or Apple-like look.
+description: Design system and build guide for premium Apple-style "liquid glass" web UIs (themeable glassmorphism with a monochrome reference theme and a single brand accent, floating dock navigation, liquid spring motion, shimmer skeletons, AI loading states, SVG and Recharts charts). Use when building or redesigning any web UI, dashboard, admin console, AI chat surface or landing page in any project, or when asked for a professional, modern, glass, iOS-26 or Apple-like look.
 ---
 
 # Liquid Glass UI
 
 A complete, project-agnostic recipe for a calm, premium, Apple-iOS-26-style interface:
-frosted monochrome glass over a soft light canvas, a floating dark dock, spring
-("liquid") motion, and data shown in ink and greys, with colour used only for state.
+frosted glass over a soft light canvas, a floating dark dock, spring ("liquid") motion,
+neutral surfaces with one brand accent, and colour otherwise used only for state.
+
+> **Colours are a theme, not part of the system.** Every colour value in this skill
+> (black `#121214`, the greys, the canvas, the status colours) is the **reference
+> theme**: the monochrome black/grey/white palette shipped on Sales Coach AI. Treat it
+> as an example. For each project, replace the theme block with the client's brand
+> (section 2a); the structure, glass recipes, motion and patterns stay the same. All
+> colours live in one `:root` block in `foundation.css`, and every rule reads them
+> through tokens, so re-theming never touches component CSS.
 
 Proven in production on a multi-role analytics app (admin console, dashboards, detail
 pages, AI chat, public landing page). Everything here is framework-light: plain CSS
@@ -27,6 +35,8 @@ Files in this skill:
 **Workflow for a new project**
 
 1. Copy `references/foundation.css` into the project and import it after any reset.
+   Set its THEME block to the client's brand (section 2a), or keep the reference
+   monochrome theme if the brand is neutral or undecided.
 2. Mount `<GlassCanvas />` once behind the app and wrap the app root in `.theme-glass`.
 3. Build the shell: floating `Dock` (left on desktop, bottom bar under 768px) and a
    fluid `.page` container offset by `--dock-space`.
@@ -37,16 +47,19 @@ Files in this skill:
 7. Run the review checklist (section 16) before calling a screen done.
 
 If the project already has a palette (navy/blue etc.), do not rewrite every page at once:
-remap the legacy tokens to monochrome inside `.theme-glass` (section 15) and migrate
+remap the legacy tokens to the glass theme inside `.theme-glass` (section 15) and migrate
 page by page, shell + highest-traffic pages first, then get the user's review.
 
 ---
 
 ## 1. Design principles
 
-1. **Monochrome first.** Black, greys, white. Hierarchy comes from ink weight, size,
-   spacing and glass depth, not from hue.
-2. **Colour means state.** Only desaturated green / amber / red, and only for
+1. **Neutral first, one accent.** Surfaces and text are neutral (greys). The brand gets
+   one dominant accent colour, used for primary actions, active/selected states, focus
+   and the main data series. Hierarchy comes from ink weight, size, spacing and glass
+   depth, not from many hues. (Reference theme: the accent is near-black, so the whole
+   UI is monochrome.)
+2. **Other colour means state.** Desaturated green / amber / red, only for
    healthy / caution / risk. Always paired with an icon or a text label (never colour alone).
 3. **Glass needs something to refract.** A plain flat background makes blur invisible.
    Always lay a light canvas with soft light pools and faint contour lines behind glass.
@@ -62,12 +75,19 @@ page by page, shell + highest-traffic pages first, then get the user's review.
 
 ---
 
-## 2. Colour tokens
+## 2. Colour tokens (reference theme: change per project)
 
-All colours live as CSS custom properties. Components never hardcode hex; they use tokens.
+All colours live as CSS custom properties in the THEME block of `foundation.css`.
+Components and page CSS never hardcode a colour; they use tokens. **The values below
+are the reference monochrome theme, kept as an example.** Swap them for the client's
+brand using section 2a.
 
 ```css
-/* Monochrome scale */
+/* Accent (reference: near-black, which makes the UI monochrome) */
+--g-accent: #121214;  --g-accent-hi: #2a2a2f;  --g-accent-lo: #0c0c0e;  --g-on-accent: #fff;
+--g-focus: var(--g-accent);   --g-data: var(--g-accent);
+
+/* Neutral scale */
 --g-black:  #000000;
 --g-ink:    #121214;   /* primary text, primary buttons, active states, single-series charts */
 --g-ink-2:  #3a3a40;   /* secondary text, body copy in cards */
@@ -91,10 +111,10 @@ All colours live as CSS custom properties. Components never hardcode hex; they u
 --g-c4: #1e8a62; --g-c5: #c4452f; --g-c6: #1a8fad;
 ```
 
-On dark glass (dock, dark hero cards, bulk bar) text is white at stepped opacity:
-`#fff` active, `rgba(255,255,255,.92)` hover, `.75` kicker, `.62–.66` meta,
-`.55–.56` idle labels. Lighter status tints on dark: red `#ffb3a8` / `#ff7a6b`,
-amber `#f3c27a` / `#e8a33a`, green dot `#6fd39a`.
+On dark glass (dock, dark hero cards, bulk bar) text is light (`--g-light-rgb`) at
+stepped opacity: 1 active, .92 hover, .75 kicker, .62–.66 meta, .55–.56 idle labels.
+Lighter status tints on dark: `--g-pos-on-dark` (`#6fd39a`), `--g-risk-on-dark`
+(`#ffb4a9`); amber on dark `#f3c27a` / `#e8a33a` (reference values).
 
 **Colour selection rules**
 
@@ -106,9 +126,58 @@ amber `#f3c27a` / `#e8a33a`, green dot `#6fd39a`.
   toned KPI tile or a blocked/at-risk row. Use it sparingly.
 - Priority scales (urgent / high / medium / low) map to risk-soft / warn-soft /
   fill-2 / fill-1, all as 999px pills, 0.72rem, weight 600.
-- Avatars by role or rank are monochrome gradients: dark `linear-gradient(160deg,#3a3a40,#0c0c0e)`
-  white text; mid `linear-gradient(160deg,#8a8a92,#55555c)`; light
-  `linear-gradient(160deg,#fff,#e4e4e8)` ink text with a 1px line inset.
+- Avatars by role or rank use `--g-avatar-dark` (light text), `--g-avatar-mid` (light
+  text) and `--g-avatar-light` (ink text, 1px line inset). Reference values are grey
+  gradients; for a brand they can be accent-dark / accent-mid / white.
+- The accent goes on: primary buttons, active tab/segment/toggle, selected rows and
+  options, user chat bubbles, send button, progress fills, spinners, focus rings, the
+  main data series. Everything else stays neutral. If the accent is everywhere, it stops
+  meaning "this is the action".
+
+### 2a. Theming a new brand
+
+Only the THEME block changes. Steps:
+
+1. **Accent.** Set `--g-accent` to the brand's dominant colour. Derive `--g-accent-hi`
+   (about 8–10% lighter) and `--g-accent-lo` (about 8–10% darker) for the fill gradient,
+   and the hover pair a step lighter. Set `--g-on-accent` to white or ink, whichever
+   gives at least 4.5:1 contrast on the accent (bright yellows/limes need ink).
+2. **Neutrals.** Keep them grey. Optionally tint them slightly toward the brand hue
+   (cool blue-grey for a blue brand, warm grey for orange/brown), keeping the same
+   lightness steps. Text stays near-black, never brand-coloured.
+3. **Canvas.** Keep it light. A very pale brand tint for `--g-canvas` and `--g-pool-rgb`
+   is fine; the contour lines and white light pools stay.
+4. **Dark glass.** Near-black works for every brand. A very deep brand shade
+   (e.g. deep green `#0b1f17`) for `--g-dark-*` makes the dock feel on-brand.
+5. **Status vs brand clash.** If the accent is green, red or amber, it must not be
+   confused with state: shift the clashing status colour (green brand → status
+   positive becomes teal `#1f7a7a` or blue `#2563a8`; red brand → risk becomes a deeper
+   crimson and is always paired with an icon), and keep status pills icon + label.
+6. **Charts.** `--g-data` follows the accent, so single-series charts are on-brand.
+   Multi-series steps from the accent through greys; use the categorical palette only
+   when categories need distinct hues, and re-validate it against the new accent.
+7. **Check.** Body text on glass ≥ 4.5:1, accent buttons ≥ 4.5:1, focus ring visible on
+   both light glass and the dark dock.
+
+Example: a green brand.
+
+```css
+:root {
+  --g-accent: #1f7a4d;
+  --g-accent-hi: #2a8f5c;   --g-accent-lo: #17603c;
+  --g-accent-hover-hi: #33a06a;  --g-accent-hover-lo: #1b6c44;
+  --g-on-accent: #ffffff;
+  --g-canvas: #e6ebe8;
+  --g-pool-rgb: 160, 190, 172;
+  --g-dark-rgb: 10, 26, 19;  --g-dark-top-rgb: 18, 40, 30;  --g-dark-bottom-rgb: 7, 18, 13;
+  --g-avatar-dark: linear-gradient(160deg, #2a8f5c, #0f3f28);
+  /* Brand is green, so "healthy" moves to teal to stay distinct */
+  --g-pos: #1f7a7a;  --g-pos-soft: rgba(31, 122, 122, 0.11);  --g-pos-on-dark: #7fd6d6;
+}
+```
+
+Multiple brands or dark mode: put each theme block in a class (`.theme-acme { … }`,
+`[data-theme="dark"] { … }`) on the app root instead of `:root`.
 
 ---
 
@@ -241,7 +310,7 @@ Mount it once at the app root, including on login and landing pages.
 | `.g-status.is-pos/warn/risk` | State pill | pad 5 12, 0.86rem 600, soft bg |
 | `.g-dot` | 7px state dot before text | |
 | `.g-segment` | iOS segmented control | track fill-2 with inner shadow, active = white pill with shadow |
-| `.btn-primary` | Black glass button | `linear-gradient(180deg,#2a2a2f,#0c0c0e)`, white, inner highlight, hover lighter + lift |
+| `.btn-primary` | Accent glass button | `--g-accent-fill` (accent gradient), `--g-on-accent` text, inner highlight, hover lighter + lift |
 | `.btn-secondary` | Light glass button | surface + blur + line-2 inset, hover white + lift |
 | `.btn-ghost` | Text button | hover white .85 bg + line inset |
 | `.btn-danger` | Risk-filled button | only for destructive confirmation |
@@ -413,8 +482,9 @@ immediately; JS-driven sequences (count-up, typewriter, demo loops) jump to thei
 
 ## 11. Charts and data visualisation
 
-**Palette rule.** Charts are monochrome: a single series is `--g-ink`; multi-series and
-donut slices step through `[ink, ink-3, ink-5, ink-2, ink-4]`. Status series (blocked,
+**Palette rule.** Charts are restrained: a single series is `--g-data` (the accent; ink in
+the reference theme); multi-series and donut slices step from the accent through greys
+`[data, ink-3, ink-5, ink-2, ink-4]`. Status series (blocked,
 at risk, failed) take the status colour. If a chart truly needs hues, use `--g-c1…c6` in
 fixed order and never cycle: beyond six categories, the rest are grey. Text in charts
 stays ink (never series-coloured). Identity is always also carried by a legend and tooltip.
@@ -493,10 +563,10 @@ to a compact layout under 520px (shorter labels, rotated ticks at −40°, singl
   with the ID on a second 0.72rem ink-4 line.
 - **Expandable rows / audit logs:** chevron rotates on liquid ease; details panel with a
   dashed top border and key-value tiles (white .7, radius 16).
-- **Chat:** user bubble is black glass (`linear-gradient(180deg,#2c2c31,#0d0d0f)`, radius
-  `22px 22px 6px 22px`, white); assistant answers sit directly on the glass (no bubble),
+- **Chat:** user bubble is accent glass (`--g-accent-fill`, radius
+  `22px 22px 6px 22px`, `--g-on-accent` text); assistant answers sit directly on the glass (no bubble),
   only tables/charts get panels. Composer is a 58px capsule (white .78, line-2 border, focus
-  ring) with a 42px round send button that turns black glass when there's text. Welcome
+  ring) with a 42px round send button that turns accent glass when there's text. Welcome
   state: breathing avatar, heading, 2-column suggestion chips whose icon tile goes ink on hover.
   The transcript top edge fades with `mask-image: linear-gradient(180deg, transparent 0, #000 22px)`.
 - **Timeline:** 32px round icon per event (status-tinted for warn/pos), name 600, meta row
@@ -523,7 +593,7 @@ Same system, larger scale:
   glass tiles that reveal on scroll; one dark band for trust/security; dark final CTA.
 - Content width `min(1240px, calc(100% - 48px))`; smooth scrolling with
   `scroll-padding-top: 96px` for the fixed nav.
-- Keep the app's monochrome glass even if reference sites use brand accents.
+- Use the project's theme (its brand accent), not the accent colours of whatever reference sites inspired the layout.
 
 ---
 
@@ -548,7 +618,7 @@ Same system, larger scale:
 
 1. Add `foundation.css` and the canvas; wrap migrated routes in `.theme-glass`.
 2. Inside `.theme-glass`, remap the legacy palette to glass tokens so old page CSS turns
-   monochrome automatically, e.g. `--navy-900: var(--g-ink); --blue-600: var(--g-ink);
+   match the glass theme automatically, e.g. `--navy-900: var(--g-ink); --blue-600: var(--g-accent);
    --brand-primary: var(--g-ink); --success: var(--g-pos); --shadow-card: var(--g-shadow)`.
    Remap legacy green/amber/rose scales to the desaturated status tokens and soft tints.
 3. Re-skin shared classes (`.card`, `.btn`, `.badge`, `.input`, tables, modals) under
@@ -561,7 +631,8 @@ Same system, larger scale:
 
 ## 16. Review checklist
 
-- [ ] No hardcoded hex in components; only tokens. No new gradients outside the glass layer.
+- [ ] No hardcoded colours anywhere outside the THEME block; only tokens. No new gradients outside the glass layer.
+- [ ] The THEME block matches this project's brand (or the reference theme was chosen on purpose).
 - [ ] Colour appears only for state (and is paired with an icon/label) or validated chart hues.
 - [ ] No emoji, no all-caps labels, sentence case, tabular numbers on all figures.
 - [ ] Glass surfaces sit over the canvas; `-webkit-backdrop-filter` present; no
@@ -572,6 +643,6 @@ Same system, larger scale:
       indicators, loaders and subtle ambient motion.
 - [ ] `prefers-reduced-motion` disables animations and JS sequences show final state.
 - [ ] Grids use `minmax(0, …)`; long text truncates; layout checked at 1440, 1180, 860, 768, 390px.
-- [ ] Charts: monochrome, glass tooltip, legend when >1 series, compact axis numbers,
+- [ ] Charts: accent + greys (status colours only for state), glass tooltip, legend when >1 series, compact axis numbers,
       `role="img"` labels, no re-animation on unrelated re-renders.
 - [ ] Popovers/selects render in a portal and are never clipped by cards or tables.

@@ -8,7 +8,7 @@ optional `references/` files the skill points to.
 
 | Skill | What it does |
 |---|---|
-| [liquid-glass-ui](liquid-glass-ui/SKILL.md) | Apple-style monochrome liquid glass design system: tokens, glass surfaces, floating dock, motion, loaders, charts, drop-in CSS and React patterns. |
+| [liquid-glass-ui](liquid-glass-ui/SKILL.md) | Apple-style liquid glass design system: themeable tokens (monochrome reference theme, swap in any brand accent), glass surfaces, floating dock, motion, loaders, charts, drop-in CSS and React patterns. |
 
 ## Using a skill
 

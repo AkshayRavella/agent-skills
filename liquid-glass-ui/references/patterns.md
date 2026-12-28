@@ -2,7 +2,9 @@
 
 Production-tested implementations. Class names match `foundation.css`. Icons are Feather
 (`react-icons/fi`); swap for any outline icon set. No component hardcodes colours; they
-use the CSS tokens (or `chartTheme()` where SVG attributes cannot read `var()`).
+use the CSS tokens (or `chartTheme()` where SVG attributes cannot read `var()`), so they
+pick up whatever brand theme the project sets in the THEME block. `--g-accent` /
+`--g-data` are the brand colour; `--g-ink*` are neutrals.
 
 Contents: app shell · GlassCanvas · Dock · GlassSelect · KPI tile · states and skeleton ·
 AI loading · thinking steps · score ring · donut · SVG line chart · peak bars ·
@@ -562,7 +564,7 @@ export function ThinkingSteps({ steps, current }) {
 ```jsx
 import { useState, useEffect } from 'react'
 
-export function ScoreRing({ value, size = 168, stroke = 14, color = 'var(--g-ink)', label = 'Score' }) {
+export function ScoreRing({ value, size = 168, stroke = 14, color = 'var(--g-data)', label = 'Score' }) {
   const radius = (size - stroke) / 2
   const circ = 2 * Math.PI * radius
   const [shown, setShown] = useState(0)
@@ -600,7 +602,7 @@ Small inline variant (lists, table rows): size 40–44, stroke 3.5, number 0.78r
 ## Donut (hand-built, gaps between segments)
 
 ```jsx
-// data: [{ key, label, value, color }], colours from ink steps: var(--g-ink), var(--g-ink-3), var(--g-ink-5)
+// data: [{ key, label, value, color }], colours step from the accent through greys: var(--g-data), var(--g-ink-3), var(--g-ink-5)
 export function Donut({ data, total, caption = 'total', size = 168, stroke = 20 }) {
   const sum = data.reduce((s, d) => s + d.value, 0) || 1
   const radius = (size - stroke) / 2
@@ -687,8 +689,8 @@ export function LineChart({ data, height = 248, mainLabel = 'Events', altLabel, 
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="g-chart-svg" role="img" aria-label={ariaLabel}>
         <defs>
           <linearGradient id="g-area-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--g-ink)" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="var(--g-ink)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--g-data)" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="var(--g-data)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {ticks.map((t) => (
@@ -698,7 +700,7 @@ export function LineChart({ data, height = 248, mainLabel = 'Events', altLabel, 
           </g>
         ))}
         <path d={area} fill="url(#g-area-fill)" className="g-area" />
-        <path d={line} fill="none" stroke="var(--g-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="g-line" pathLength="1" />
+        <path d={line} fill="none" stroke="var(--g-data)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="g-line" pathLength="1" />
         {altLabel && <path d={path('alt')} fill="none" stroke="var(--g-risk)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
         {h && <line x1={x(hover)} x2={x(hover)} y1={pad.top} y2={base} className="g-crosshair" />}
         {data.map((d, i) => (
@@ -760,8 +762,11 @@ Ranking list / funnel: rows of label + value over `<div className="g-bar"><div c
 
 ```js
 // chartTheme.js. Recharts writes colours into SVG presentation attributes,
-// where var() does not resolve, so read the tokens once at runtime.
+// where var() does not resolve, so read the tokens once at runtime. The hex
+// values are only fallbacks (reference theme) for when a token can't be read;
+// the live colours always come from the project's THEME block.
 const TOKENS = {
+  data: ['--g-data', '#121214'],
   ink: ['--g-ink', '#121214'], ink2: ['--g-ink-2', '#3a3a40'], ink3: ['--g-ink-3', '#6c6c73'],
   ink4: ['--g-ink-4', '#9d9da4'], ink5: ['--g-ink-5', '#c9c9ce'],
   risk: ['--g-risk', '#c03a2b'], pos: ['--g-pos', '#2e7a4e'], warn: ['--g-warn', '#a4690f'],
@@ -769,6 +774,8 @@ const TOKENS = {
   c4: ['--g-c4', '#1e8a62'], c5: ['--g-c5', '#c4452f'], c6: ['--g-c6', '#1a8fad'],
 }
 let cached = null
+// Call resetChartTheme() after switching theme classes at runtime
+export const resetChartTheme = () => { cached = null }
 export function chartTheme() {
   if (cached) return cached
   const style = typeof window !== 'undefined' ? getComputedStyle(document.documentElement) : null
@@ -778,8 +785,8 @@ export function chartTheme() {
     ...t,
     grid: 'rgba(18, 18, 20, 0.07)',
     surface: '#ffffff',
-    accent: t.ink,                               // single series
-    series: [t.ink, t.ink3, t.ink5, t.ink2, t.ink4], // multi-series / donut, monochrome
+    accent: t.data,                              // single series: the brand accent
+    series: [t.data, t.ink3, t.ink5, t.ink2, t.ink4], // multi-series / donut: accent, then greys
     hues: [t.c1, t.c2, t.c3, t.c4, t.c5, t.c6],  // only if colour is truly needed
   }
   return cached
